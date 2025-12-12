@@ -1,0 +1,79 @@
+/* Fondo general */
+.root {
+    -fx-font-family: 'Segoe UI', sans-serif;
+    -fx-background-color: #f4f4f4;
+}
+
+/* El GridPane del tablero */
+.sudoku-grid {
+    -fx-background-color: black;
+    -fx-padding: 2;
+    -fx-hgap: 1;
+    -fx-vgap: 1;
+}
+
+/* Cada celda individual */
+.cell-pane {
+    -fx-background-color: white;
+    -fx-cursor: hand;
+}
+
+.cell-pane:hover {
+    -fx-background-color: #e8f0fe;
+}
+
+.cell-selected {
+    -fx-background-color: #bbdefb !important; /* Azul muy claro */
+}
+
+/* Texto del número principal */
+.cell-value {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+
+.value-fixed {
+    -fx-text-fill: #1565c0; /* Verde oscuro (jugador marcó como fijo) */
+}
+
+.value-given {
+    -fx-text-fill: #2e7d32; /* Verde oscuro (cargadas desde .sudo) */
+}
+
+.value-system {
+    -fx-text-fill: #00bcd4; /* Cyan (añadido por el sistema) */
+}
+
+.value-provisional {
+    -fx-text-fill: #ef6c00; /* Naranja oscuro (provisional por jugador) */
+}
+
+/* Texto pequeño del número de jugada */
+.cell-move-id {
+    -fx-font-size: 10px;
+    -fx-text-fill: #999;
+    -fx-padding: 2 4 0 0;
+}
+
+/* Estilo para los bordes gruesos de los cuadrantes 3x3 */
+.thick-border-right {
+    -fx-border-color: transparent black transparent transparent;
+    -fx-border-width: 0 2 0 0;
+}
+.thick-border-bottom {
+    -fx-border-color: transparent transparent black transparent;
+    -fx-border-width: 0 0 2 0;
+}
+.thick-border-both {
+    -fx-border-color: transparent black black transparent;
+    -fx-border-width: 0 2 2 0;
+}
+
+/* Lista de movimientos */
+.list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 5;
+}
+.list-cell:filled:selected {
+    -fx-background-color: #ddd;
+}

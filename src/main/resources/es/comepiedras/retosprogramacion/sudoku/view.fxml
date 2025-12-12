@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.Pane?>
+
+<BorderPane fx:id="root" prefHeight="600.0" prefWidth="800.0" stylesheets="@styles.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="es.comepiedras.retosprogramacion.sudoku.SudokuController">
+
+    <!-- ZONA IZQUIERDA: CONTROLES -->
+    <left>
+        <VBox spacing="15.0" style="-fx-background-color: #fff; -fx-padding: 20;" BorderPane.alignment="CENTER">
+            <Label style="-fx-font-size: 20; -fx-font-weight: bold;" text="Sudoku JavaFX" />
+
+            <Separator />
+
+            <VBox spacing="5.0">
+                <Label text="Modo de Entrada:" />
+                <CheckBox fx:id="chkFixed" text="Marcar como FIJO" />
+                <Label style="-fx-font-size: 10; -fx-text-fill: gray;" text="(Si no, es provisional)" />
+            </VBox>
+
+            <Separator />
+
+            <HBox spacing="10.0">
+                <Button mnemonicParsing="false" onAction="#handleOpenSudoFile" text="Abrir .sudo" />
+                <Button mnemonicParsing="false" onAction="#handleSaveHistory" text="Guardar historial" />
+            </HBox>
+
+            <Label text="Historial:" />
+            <ListView fx:id="moveListView" VBox.vgrow="ALWAYS" />
+
+            <HBox spacing="10.0">
+                <Button mnemonicParsing="false" onAction="#handleUndo" text="Deshacer" />
+                <Button mnemonicParsing="false" onAction="#handleRedo" text="Rehacer" />
+            </HBox>
+        </VBox>
+    </left>
+
+    <!-- ZONA CENTRAL: TABLERO + CAPA DE EFECTOS -->
+    <center>
+        <StackPane fx:id="boardContainer" style="-fx-padding: 20;">
+            <!-- El tablero se genera por código en el Controller -->
+            <GridPane fx:id="sudokuGrid" alignment="CENTER" styleClass="sudoku-grid"  onKeyPressed="#onKeyPressed"/>
+
+            <!-- Pane transparente encima para dibujar efectos (cruz, alertas) -->
+            <Pane fx:id="effectsLayer" mouseTransparent="true" />
+        </StackPane>
+    </center>
+
+    <bottom>
+        <Label text="Usa el teclado numérico (1-9) para jugar. Click para seleccionar. Backspace para borrar." BorderPane.alignment="CENTER">
+            <padding>
+                <Insets bottom="5.0" top="5.0" />
+            </padding>
+        </Label>
+    </bottom>
+
+</BorderPane>
