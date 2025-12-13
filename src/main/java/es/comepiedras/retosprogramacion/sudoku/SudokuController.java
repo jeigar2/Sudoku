@@ -40,7 +40,7 @@ public class SudokuController {
     private ObservableList<String> movesHistory;
 
     // Matriz de referencias a los Panes de la UI para actualizar rápido
-    private StackPane[][] cellPanes = new StackPane[9][9];
+    private final StackPane[][] cellPanes = new StackPane[9][9];
     private int selectedRow = -1;
     private int selectedCol = -1;
 
@@ -114,13 +114,8 @@ public class SudokuController {
     // Nota: Necesitamos vincular esto en el initialize o FXML
     @FXML
     public void onKeyPressed(KeyEvent event) {
-        if (selectedRow == -1) return;
-
-        // Verificar si la celda está bloqueada
-        if (model.getCell(selectedRow, selectedCol).isLocked()) {
-            flashError(selectedRow, selectedCol);
-            // mostrar mensaje de error opcional
-
+        if (selectedRow == -1) {
+            showTransientMessage("Ninguna celda seleccionada", 1);
             return;
         }
 
@@ -175,10 +170,6 @@ public class SudokuController {
     private void showCrossHighlight(int r, int c) {
         double w = cellPanes[0][0].getWidth();
         double h = cellPanes[0][0].getHeight();
-
-        // Coordenadas relativas al grid
-        double startX = sudokuGrid.getLayoutX();
-        double startY = sudokuGrid.getLayoutY();
 
         // Linea horizontal
         Line hLine = new Line(0, (r * h) + (h / 2), 9 * w, (r * h) + (h / 2));
@@ -326,15 +317,101 @@ public class SudokuController {
 
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Guardar historial");
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Text files", "*.txt"));
+        // Forzar extensión .hist
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("History files", "*.hist"));
         File file = chooser.showSaveDialog(sudokuGrid.getScene() != null ? sudokuGrid.getScene().getWindow() : null);
         if (file == null) return;
+
+        // Asegurar que el fichero tenga extensión .hist
+        if (!file.getName().toLowerCase().endsWith(".hist")) {
+            file = new File(file.getParentFile(), file.getName() + ".hist");
+        }
 
         try {
             Files.write(file.toPath(), movesHistory);
             showTransientMessage("Historial guardado: " + file.getName(), 2);
         } catch (IOException e) {
             showTransientMessage("Error guardando historial: " + e.getMessage(), 2);
+        }
+    }
+
+    // Nuevo: abrir diálogo para cargar fichero .hist (historial) y pintar en tablero
+    @FXML
+    public void handleLoadHistory() {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Cargar historial (.hist)");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("History files", "*.hist"));
+        File file = chooser.showOpenDialog(sudokuGrid.getScene() != null ? sudokuGrid.getScene().getWindow() : null);
+        if (file == null) return;
+
+        try {
+            java.util.List<String> lines = Files.readAllLines(file.toPath());
+            movesHistory.clear();
+
+            int skippedGiven = 0;
+            for (String line : lines) {
+                if (line == null) continue;
+                String t = line.trim();
+                if (t.isEmpty()) continue;
+
+                // Añadir la línea al listado visible
+                movesHistory.add(t);
+
+                // Parseo sin regex complejo: extraer [r,c], luego '->' y posible etiqueta entre paréntesis
+                try {
+                    int idxOpen = t.indexOf('[');
+                    int idxClose = t.indexOf(']', idxOpen);
+                    if (idxOpen == -1 || idxClose == -1) continue;
+                    String rc = t.substring(idxOpen + 1, idxClose).trim();
+                    String[] parts = rc.split(",");
+                    if (parts.length < 2) continue;
+                    int r = Integer.parseInt(parts[0].trim()) - 1;
+                    int c = Integer.parseInt(parts[1].trim()) - 1;
+
+                    int idxArrow = t.indexOf("->", idxClose);
+                    if (idxArrow == -1) continue;
+                    String afterArrow = t.substring(idxArrow + 2).trim();
+
+                    // extraer posible etiqueta entre paréntesis al final
+                    String tag = "";
+                    int pOpen = afterArrow.lastIndexOf('(');
+                    int pClose = afterArrow.lastIndexOf(')');
+                    if (pOpen != -1 && pClose > pOpen) {
+                        tag = afterArrow.substring(pOpen + 1, pClose).trim();
+                        afterArrow = afterArrow.substring(0, pOpen).trim();
+                    }
+
+                    // Determinar nuevo valor
+                    int newVal;
+                    if (afterArrow.toLowerCase().contains("borrad") || afterArrow.equalsIgnoreCase("(borrado)")) {
+                        newVal = 0;
+                    } else {
+                        java.util.regex.Matcher num = java.util.regex.Pattern.compile("(\\d+)").matcher(afterArrow);
+                        if (num.find()) newVal = Integer.parseInt(num.group(1));
+                        else continue;
+                    }
+
+                    boolean isFixed = tag.toLowerCase().contains("fijo");
+
+                    // Validar coordenadas
+                    if (r < 0 || r > 8 || c < 0 || c > 8) continue;
+
+                    var cell = model.getCell(r, c);
+                    if (cell.isGiven()) { skippedGiven++; continue; }
+
+                    // Aplicar al modelo
+                    model.placeNumber(r, c, newVal, isFixed);
+                    refreshCell(r, c);
+                } catch (Exception ex) {
+                    // fallo en parseo de línea -> ignorar aplicación
+                }
+            }
+
+            if (skippedGiven > 0) showTransientMessage("Se saltaron " + skippedGiven + " jugadas sobre pistas fijas", 2);
+            else showTransientMessage("Historial cargado: " + file.getName(), 1.5);
+
+        } catch (IOException e) {
+            showTransientMessage("Error leyendo historial: " + e.getMessage(), 2);
         }
     }
 

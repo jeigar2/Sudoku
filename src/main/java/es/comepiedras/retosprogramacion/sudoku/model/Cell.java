@@ -7,6 +7,7 @@ public class Cell {
     private int value;
     private boolean isFixed;
     private boolean isLocked;
+    private boolean isGiven; // marcada como pista al cargar .sudo
     private int moveId; // El número de jugada que puso este valor
 
     public Cell(int row, int col) {
@@ -15,6 +16,8 @@ public class Cell {
         this.setValue(0);
         this.setFixed(false);
         this.setMoveId(0);
+        this.setLocked(false);
+        this.setGiven(false);
     }
 
     public int getRow() {
@@ -63,5 +66,13 @@ public class Cell {
 
     public void setLocked(boolean locked) {
         isLocked = locked;
+    }
+
+    public void setGiven(boolean given) {
+        isGiven = given;
+    }
+
+    public boolean isGiven() {
+        return isGiven;
     }
 }

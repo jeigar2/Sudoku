@@ -339,4 +339,12 @@ Para ejecutar la aplicación, asegúrate de tener instalado Java 11+ y JavaFX 17
 ```bash
   mvn clean javafx:run
 ```
+
+### 5️⃣  CONCLUSIÓN
+
+- Ejemplo completo de una aplicación de Sudoku en JavaFX con funcionalidades avanzadas y una arquitectura bien definida. Este diseño modular facilita la extensión futura y el mantenimiento del código.
+- Imagen de ejemplo de la aplicación en funcionamiento:
+![Sudoku JavaFX](sudoku-completado-01.png)
+
+
 ¡Disfruta jugando al Sudoku! 🧩🎉
