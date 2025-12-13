@@ -28,6 +28,17 @@
     -fx-background-color: #e8f0fe;
 }
 
+/* Resaltado tenue para fila/columna al pasar el ratón */
+.cell-pane.rowcol-hover {
+    -fx-background-color: #fff9c4; /* amarillo muy suave */
+}
+
+/* Resaltado fuerte para fila/columna al seleccionar una celda */
+.cell-pane.rowcol-selected {
+    -fx-background-color: #ffe082; /* amarillo más fuerte */
+}
+
+/* Si la celda está marcada como seleccionada, esa clase debe prevalecer */
 .cell-selected {
     -fx-background-color: #bbdefb !important; /* Azul muy claro */
 }

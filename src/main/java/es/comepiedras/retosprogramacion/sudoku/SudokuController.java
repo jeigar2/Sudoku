@@ -44,6 +44,11 @@ public class SudokuController {
     private int selectedRow = -1;
     private int selectedCol = -1;
 
+    // Estado para hover/highlight
+    private int hoverRow = -1;
+    private int hoverCol = -1;
+    private PauseTransition hoverClearTimer;
+
     @FXML
     public void initialize() {
         model = new SudokuModel();
@@ -90,8 +95,20 @@ public class SudokuController {
         if (r == 2 || r == 5) pane.getStyleClass().add("thick-border-bottom");
         if ((c == 2 || c == 5) && (r == 2 || r == 5)) pane.getStyleClass().add("thick-border-both");
 
-        // Evento de Click
-        pane.setOnMouseClicked(e -> selectCell(r, c));
+        // Eventos de mouse
+        pane.setOnMouseClicked(e -> {
+            selectCell(r, c);
+            // Aplicar resaltado fuerte de fila/col al hacer click
+            applySelectedRowColumn(r, c);
+        });
+        pane.setOnMouseEntered(e -> {
+            // Resaltado tenue de fila/col mientras el puntero esté sobre la celda
+            applyHoverHighlight(r, c);
+        });
+        pane.setOnMouseExited(e -> {
+            // Programar limpieza del hover tras unos segundos
+            scheduleClearHover();
+        });
 
         // Etiquetas internas (Valor y # Jugada)
         Label valueLabel = new Label();
@@ -109,6 +126,8 @@ public class SudokuController {
         // Limpiar selección anterior
         if (selectedRow != -1 && selectedCol != -1) {
             cellPanes[selectedRow][selectedCol].getStyleClass().remove("cell-selected");
+            // limpiar resaltado de selección de fila/col anterior
+            clearSelectedRowColumn();
         }
 
         selectedRow = r;
@@ -453,5 +472,75 @@ public class SudokuController {
         PauseTransition pt = new PauseTransition(Duration.seconds(seconds));
         pt.setOnFinished(e -> effectsLayer.getChildren().remove(lbl));
         pt.play();
+    }
+
+    // Aplicar resaltado tenue (hover) en fila y columna
+    private void applyHoverHighlight(int r, int c) {
+        // Si hay un timer corriendo, cancelarlo; queremos que el hover dure mientras esté el ratón
+        if (hoverClearTimer != null) {
+            hoverClearTimer.stop();
+            hoverClearTimer = null;
+        }
+
+        // Si ya estamos en el mismo hover no hacemos nada
+        if (hoverRow == r && hoverCol == c) return;
+
+        // Limpiar hover previo
+        clearHoverHighlight();
+
+        hoverRow = r; hoverCol = c;
+        for (int i = 0; i < 9; i++) {
+            StackPane pr = cellPanes[r][i];
+            StackPane pc = cellPanes[i][c];
+            if (!pr.getStyleClass().contains("rowcol-hover")) pr.getStyleClass().add("rowcol-hover");
+            if (!pc.getStyleClass().contains("rowcol-hover")) pc.getStyleClass().add("rowcol-hover");
+        }
+    }
+
+    private void scheduleClearHover() {
+        // Limpiamos hover tras 2.5 segundos
+        if (hoverClearTimer != null) hoverClearTimer.stop();
+        hoverClearTimer = new PauseTransition(Duration.seconds(2.5));
+        hoverClearTimer.setOnFinished(e -> clearHoverHighlight());
+        hoverClearTimer.playFromStart();
+    }
+
+    private void clearHoverHighlight() {
+        if (hoverRow == -1 || hoverCol == -1) return;
+        for (int i = 0; i < 9; i++) {
+            StackPane pr = cellPanes[hoverRow][i];
+            StackPane pc = cellPanes[i][hoverCol];
+            pr.getStyleClass().removeAll("rowcol-hover");
+            pc.getStyleClass().removeAll("rowcol-hover");
+        }
+        hoverRow = -1; hoverCol = -1;
+        if (hoverClearTimer != null) { hoverClearTimer.stop(); hoverClearTimer = null; }
+    }
+
+    // Aplicar resaltado fuerte (selección) en fila y columna excepto la celda seleccionada
+    private void applySelectedRowColumn(int r, int c) {
+        // Limpiar cualquier selección previa de fila/col
+        clearSelectedRowColumn();
+        for (int i = 0; i < 9; i++) {
+            if (!(r == r && i == c)) { // noop to keep clarity
+            }
+            // No tocar la celda seleccionada visualmente (tiene su propia clase)
+            if (!(r == selectedRow && i == selectedCol)) {
+                StackPane pr = cellPanes[r][i];
+                if (!pr.getStyleClass().contains("rowcol-selected")) pr.getStyleClass().add("rowcol-selected");
+            }
+            if (!(i == selectedRow && c == selectedCol)) {
+                StackPane pc = cellPanes[i][c];
+                if (!pc.getStyleClass().contains("rowcol-selected")) pc.getStyleClass().add("rowcol-selected");
+            }
+        }
+    }
+
+    private void clearSelectedRowColumn() {
+        for (int i = 0; i < 9; i++) {
+            for (int j = 0; j < 9; j++) {
+                cellPanes[i][j].getStyleClass().removeAll("rowcol-selected");
+            }
+        }
     }
 }
