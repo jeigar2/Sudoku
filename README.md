@@ -347,4 +347,29 @@ Para ejecutar la aplicación, asegúrate de tener instalado Java 11+ y JavaFX 17
 ![Sudoku JavaFX](sudoku-completado-01.png)
 
 
+### 6️⃣  Carga de ficheros de tableros
+
+- Los tableros de Sudoku pueden cargarse desde ficheros de texto con el siguiente formato con estensión `.sudo`:
+```
+- - 5 | - - - | 3 6 -
+- 9 - | - - 4 | - - -
+8 - - | - - - | - - -
+------+-------+------
+1 - 6 | 3 - - | - 8 4
+- - - | - 5 1 | - 2 7
+- - - | - - - | - - -
+------+-------+------
+9 - 2 | - 1 5 | 7 - -
+3 - 8 | - - - | 2 - -
+- - - | - - - | - - -
+``` 
+
+Cada línea representa una fila del tablero, los números representan las pistas fijas y los guiones (`-`) representan celdas vacías. Las líneas con `------+-------+------` son opcionales y solo sirven para mejorar la legibilidad.
+
+- [Sudoku](https://www.sudokuwiki.org/Sudoku.htm) pagina donde te ayuda a resolver Sudokus.
+- Utiliza esta herramienta para comprobar la validez de los tableros que crees o cargues en la aplicación.
+-  Con la utilidad de la clase `SudoConverter.java` tranforma tableros de formato `.sudo` a valores en una sola linea y viceversa.
+  - `005000360090004000800000000106300084000051027000000000902015700300000200000000000`
+- Más información revisar el tests de la clase `SudoConverterTest.java`
+---
 ¡Disfruta jugando al Sudoku! 🧩🎉
