@@ -76,6 +76,15 @@ public class SudokuController {
         pane.setPrefSize(50, 50);
         pane.getStyleClass().add("cell-pane");
 
+        // Aplicar color de fondo por cuadrante 3x3 según patrón solicitado:
+        // Cyan en: (bloque fila 0, col 1), (bloque fila 2, col 1), y en la fila 1 los bloques 0 y 2
+        int blockRow = r / 3;
+        int blockCol = c / 3;
+        boolean isCyanBlock = (blockRow == 0 && blockCol == 1)
+                || (blockRow == 2 && blockCol == 1)
+                || (blockRow == 1 && (blockCol == 0 || blockCol == 2));
+        if (isCyanBlock) pane.getStyleClass().add("cell-cyan");
+
         // Bordes gruesos para separar cuadrantes 3x3
         if (c == 2 || c == 5) pane.getStyleClass().add("thick-border-right");
         if (r == 2 || r == 5) pane.getStyleClass().add("thick-border-bottom");
@@ -230,8 +239,18 @@ public class SudokuController {
         pane.setStyle("-fx-background-color: #ffcdd2;"); // Rojo claro
         PauseTransition pt = new PauseTransition(Duration.millis(300));
         pt.setOnFinished(e -> {
+            // Limpiar estilo inline y restaurar las clases CSS originales
             pane.setStyle("");
             pane.getStyleClass().add("cell-pane");
+
+            // Restaurar la clase de color de bloque si corresponde
+            int blockRow = r / 3;
+            int blockCol = c / 3;
+            boolean isCyanBlock = (blockRow == 0 && blockCol == 1)
+                    || (blockRow == 2 && blockCol == 1)
+                    || (blockRow == 1 && (blockCol == 0 || blockCol == 2));
+            if (isCyanBlock) pane.getStyleClass().add("cell-cyan");
+
             if (r == selectedRow && c == selectedCol) pane.getStyleClass().add("cell-selected");
         });
         pt.play();
@@ -413,6 +432,15 @@ public class SudokuController {
         } catch (IOException e) {
             showTransientMessage("Error leyendo historial: " + e.getMessage(), 2);
         }
+    }
+
+    // Nuevo: reset del tablero desde UI
+    @FXML
+    public void handleResetBoard() {
+        model.resetBoard();
+        movesHistory.clear();
+        refreshBoard();
+        showTransientMessage("Tablero reiniciado", 1.5);
     }
 
     // Mensaje temporal simple en la capa de efectos

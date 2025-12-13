@@ -149,10 +149,31 @@ public class SudokuModel {
                 cell.setValue(val);
                 // Asumimos que los números del fichero son pistas/fijas
                 cell.setLocked(val != 0);
+                cell.setGiven(val != 0);
                 cell.setMoveId(0);
             }
         }
 
         return true;
+    }
+
+    // Nuevo: reset del tablero al estado vacío (limpia valores y estado)
+    public void resetBoard() {
+        // Limpiar todas las celdas
+        for (int r = 0; r < 9; r++) {
+            for (int c = 0; c < 9; c++) {
+                Cell cell = grid[r][c];
+                cell.setValue(0);
+                cell.setFixed(false);
+                // limpiar flags
+                cell.setGiven(false);
+                cell.setLocked(false);
+                cell.setMoveId(0);
+            }
+        }
+        // Reiniciar historial
+        undoStack.clear();
+        redoStack.clear();
+        moveCounter = 1;
     }
 }

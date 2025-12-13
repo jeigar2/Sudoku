@@ -15,7 +15,7 @@ public class SudokuApp extends Application {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("view.fxml"));
         Parent root = loader.load();
         Scene scene = new Scene(root);
-        stage.setTitle("Sudoku Pro - JavaFX");
+        stage.setTitle("Sudoku Pro - JavaFX v.1.0");
         stage.setScene(scene);
         stage.show();
 

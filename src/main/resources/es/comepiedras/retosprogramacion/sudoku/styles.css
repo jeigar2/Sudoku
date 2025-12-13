@@ -18,7 +18,13 @@
     -fx-cursor: hand;
 }
 
-.cell-pane:hover {
+/* Celda de bloque cyan */
+.cell-cyan {
+    -fx-background-color: #e0f7fa; /* cyan muy claro */
+}
+
+/* Combinar hover para celdas cyan */
+.cell-pane:hover, .cell-cyan:hover {
     -fx-background-color: #e8f0fe;
 }
 

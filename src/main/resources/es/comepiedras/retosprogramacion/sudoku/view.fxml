@@ -34,6 +34,7 @@
                 <Button mnemonicParsing="false" onAction="#handleOpenSudoFile" text="Abrir .sudo" />
                 <Button mnemonicParsing="false" onAction="#handleSaveHistory" text="Guardar historial" />
                 <Button mnemonicParsing="false" onAction="#handleLoadHistory" text="Cargar historial" />
+                <Button mnemonicParsing="false" onAction="#handleResetBoard" text="Reset" />
             </HBox>
 
             <Label text="Historial:" />
