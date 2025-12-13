@@ -36,6 +36,7 @@
                 <Button mnemonicParsing="false" onAction="#handleSaveHistory" text="Guardar historial" />
                 <Button mnemonicParsing="false" onAction="#handleLoadHistory" text="Cargar historial" />
                 <Button mnemonicParsing="false" onAction="#handleResetBoard" text="Reset" />
+                <Button mnemonicParsing="false" onAction="#handleValidarBoard" text="Validar" />
             </HBox>
 
             <Label text="Historial:" />

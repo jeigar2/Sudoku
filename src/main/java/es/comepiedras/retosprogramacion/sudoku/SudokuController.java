@@ -561,6 +561,19 @@ public class SudokuController {
         showTransientMessage("Tablero reiniciado", 1.5);
     }
 
+    // Nuevo: extrae todos los valores del tablero desde UI
+    @FXML
+    public void handleValidarBoard() {
+        StringBuilder lineaValores = new StringBuilder();
+        for (int r = 0; r < 9; r++) {
+            for (int c = 0; c < 9; c++) {
+                lineaValores.append(model.getCell(r, c).getValue());
+            }
+        }
+        System.out.println("https://www.sudokuwiki.org/sudoku.htm?bd=" + lineaValores.toString());
+        showTransientMessage("Enviar validacion", 1.5);
+    }
+
     // Mensaje temporal simple en la capa de efectos
     private void showTransientMessage(String text, double seconds) {
         Label lbl = new Label(text);
