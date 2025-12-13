@@ -14,9 +14,13 @@ public class SudokuApp extends Application {
     public void start(Stage stage) throws IOException {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("view.fxml"));
         Parent root = loader.load();
-        Scene scene = new Scene(root);
+        // Hacer la ventana más ancha por defecto
+        Scene scene = new Scene(root, 1100, 700);
         stage.setTitle("Sudoku Pro - JavaFX v.1.0");
         stage.setScene(scene);
+        // Establecer tamaño mínimo para evitar que la ventana quede demasiado pequeña
+        stage.setMinWidth(900);
+        stage.setMinHeight(600);
         stage.show();
 
         // Solicitar foco para el grid
@@ -27,4 +31,3 @@ public class SudokuApp extends Application {
         launch();
     }
 }
-

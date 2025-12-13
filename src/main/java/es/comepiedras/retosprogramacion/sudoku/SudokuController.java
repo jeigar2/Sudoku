@@ -7,9 +7,11 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.Slider;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.GridPane;
@@ -34,6 +36,10 @@ public class SudokuController {
     @FXML
     private CheckBox chkFixed;
     @FXML
+    private Button btnDemo;
+    @FXML
+    private Slider sliderDemoSpeed;
+    @FXML
     private Pane effectsLayer;
 
     private SudokuModel model;
@@ -48,6 +54,11 @@ public class SudokuController {
     private int hoverRow = -1;
     private int hoverCol = -1;
     private PauseTransition hoverClearTimer;
+
+    // Demo state
+    private boolean demoRunning = false;
+    private String demoPhase = "undo"; // "undo" o "redo"
+    private PauseTransition demoTimer;
 
     @FXML
     public void initialize() {
@@ -323,6 +334,94 @@ public class SudokuController {
         }
     }
 
+    // DEMO: alterna entre deshacer completamente y rehacer completamente con pausas de 0.5s
+    @FXML
+    public void handleDemo() {
+        if (demoRunning) {
+            stopDemo();
+        } else {
+            if (movesHistory == null || movesHistory.isEmpty()) {
+                showTransientMessage("Historial vacío: demo no disponible", 1.5);
+                return;
+            }
+            startDemo();
+        }
+    }
+
+    private void startDemo() {
+        demoRunning = true;
+        demoPhase = "undo";
+        if (btnDemo != null) btnDemo.setText("Parar demo");
+        scheduleNextDemoAction();
+    }
+
+    private void stopDemo() {
+        demoRunning = false;
+        if (demoTimer != null) {
+            demoTimer.stop();
+            demoTimer = null;
+        }
+        if (btnDemo != null) btnDemo.setText("Demo");
+    }
+
+    private void scheduleNextDemoAction() {
+        if (!demoRunning) return;
+
+        double sec = 0.5;
+        if (sliderDemoSpeed != null) {
+            sec = sliderDemoSpeed.getValue();
+            // clamp
+            if (sec < 0.1) sec = 0.1;
+            if (sec > 2.0) sec = 2.0;
+        }
+
+        demoTimer = new PauseTransition(Duration.seconds(sec));
+        demoTimer.setOnFinished(e -> {
+            if (!demoRunning) return;
+
+            if ("undo".equals(demoPhase)) {
+                boolean did = doUndoStep();
+                if (!did) {
+                    // terminado deshacer -> pasar a rehacer
+                    demoPhase = "redo";
+                }
+            } else {
+                boolean did = doRedoStep();
+                if (!did) {
+                    // terminado rehacer -> parar demo
+                    stopDemo();
+                    return;
+                }
+            }
+
+            // programar siguiente acción
+            scheduleNextDemoAction();
+        });
+        demoTimer.playFromStart();
+    }
+
+    // Ejecuta un paso de undo directamente en el modelo y actualiza UI; devuelve true si se hizo algo
+    private boolean doUndoStep() {
+        var move = model.undo();
+        if (move != null) {
+            refreshCell(move.row, move.col);
+            if (!movesHistory.isEmpty()) movesHistory.remove(movesHistory.size() - 1);
+            return true;
+        }
+        return false;
+    }
+
+    // Ejecuta un paso de redo directamente en el modelo y actualiza UI; devuelve true si se hizo algo
+    private boolean doRedoStep() {
+        var move = model.redo();
+        if (move != null) {
+            refreshCell(move.row, move.col);
+            movesHistory.add(move.toString());
+            return true;
+        }
+        return false;
+    }
+
     // Nuevo: abrir diálogo para cargar fichero .sudo y aplicar al modelo
     @FXML
     public void handleOpenSudoFile() {
@@ -522,8 +621,6 @@ public class SudokuController {
         // Limpiar cualquier selección previa de fila/col
         clearSelectedRowColumn();
         for (int i = 0; i < 9; i++) {
-            if (!(r == r && i == c)) { // noop to keep clarity
-            }
             // No tocar la celda seleccionada visualmente (tiene su propia clase)
             if (!(r == selectedRow && i == selectedCol)) {
                 StackPane pr = cellPanes[r][i];

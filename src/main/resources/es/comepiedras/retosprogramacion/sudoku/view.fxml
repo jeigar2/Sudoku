@@ -6,6 +6,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.Slider?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
@@ -43,6 +44,9 @@
             <HBox spacing="10.0">
                 <Button mnemonicParsing="false" onAction="#handleUndo" text="Deshacer" />
                 <Button mnemonicParsing="false" onAction="#handleRedo" text="Rehacer" />
+                <Button fx:id="btnDemo" mnemonicParsing="false" onAction="#handleDemo" text="Demo" />
+                <Label text="Velocidad demo:" />
+                <Slider fx:id="sliderDemoSpeed" min="0.1" max="2.0" value="0.5" blockIncrement="0.1" prefWidth="140.0" />
             </HBox>
         </VBox>
     </left>
